@@ -1,0 +1,25 @@
+Sets
+    i   "products"   / A, B /;
+    
+table a(i,*)
+     coal   power   days   lirun
+A     9     4        3      7
+B     5     5        10     12        ;
+scalars
+coalmax/360/
+powermax/200/
+daymax/300/;
+
+Variables
+    x(i)   
+    pro;
+
+Equations
+    obj , eq1,eq2,eq3;
+obj..   pro  =e=  sum(i, a(i,'lirun')*x(i)) ;
+eq1..   sum(i,a(i,'coal')*x(i))=l=coalmax;
+eq2..   sum(i,a(i,'power')*x(i))=l=powermax;
+eq3..   sum(i,a(i,'days')*x(i))=l=daymax;
+
+Model zuoye /all/ ;
+Solve zuoye using lp max pro ;

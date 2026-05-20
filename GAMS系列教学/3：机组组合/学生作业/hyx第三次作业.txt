@@ -1,0 +1,44 @@
+Sets
+g '4个电源节点' / g1*g4 /
+t '24小时' / t1*t24 /;
+Alias(t,tt);
+Table GD(g,*) 'generating units characteristics'
+     Pmax Pmin  a    b     c   RU RD    H        J       
+g1   200  28    0.12 14.8  89  40  40 50000    25000    
+g2   290  20    0.17 16.57 83  30  30 72500    36250    
+g3   190  30    0.15 15.55 100 30  30 47500    23750    
+g4   260  20    0.19 16.21 70  50  50 65000    32500     ;
+
+Parameters
+d(t) /t1  510, t2  530, t3  516, t4  510, t5  515, t6  544,
+      t7  646, t8  686, t9  741, t10 734, t11 748, t12 760,
+      t13 754, t14 700, t15 686, t16 720, t17 714, t18 761,
+      t19 727, t20 714, t21 618, t22 584, t23 578, t24 544/
+
+;
+
+Binary Variables
+u(g,t) '启停状态'
+v(g,t) '开启动作y'
+w(g,t) '关闭动作z';
+variable of totalcost;
+Positive Variable pg(g,t) power;
+
+Equations eq1(g,t),eq2(g,t),eq3(g,t),eq4(g,t),eq5(g,t),eq6(g,t),r1(g,t),r2(g,t),eq7(t),eq8(t);
+eq1(g,t).. of=e=GD(g,'a')*pg(g,t)*pg(g,t)+GD(g,'b')*pg(g,t)+GD(g,'c')+GD(g,'H')*v(g,t)+GD(g,'J')*w(g,t);
+eq2(g,t).. pg(g,t)=g=u(g,t)*GD(g,'Pmin');
+eq3(g,t).. pg(g,t)=l=u(g,t)*GD(g,'Pmax');
+eq4(g,t).. u(g,t)-u(g,t-1)=e=v(g,t)-w(g,t);
+*eq9(g,t).. v(g,t)+w(g,t)=l=1;
+*eq10(g,t).. v(g,t)+u(g,t)=e=1;
+eq5(g,t)$(ord(t)>=2)..  sum(tt$((ord(tt) ge ord(t)-1)and(ord(tt)le ord(t))),v(g,tt))=l=u(g,t);
+eq6(g,t)$(ord(t)>=2)..  sum(tt$((ord(tt) ge ord(t)-1)and(ord(tt)le ord(t))),w(g,tt))=l=1-u(g,t);
+r1(g,t-1).. pg(g,t)-pg(g,t-1)=l=GD(g,'RU');
+r2(g,t-1).. pg(g,t-1)-pg(g,t)=l=GD(g,'RD');
+eq7(t).. sum(g,pg(g,t))=g=d(t);
+eq8(t).. sum(g,u(g,t)*GD(g,'Pmax'))=g=d(t); 
+
+option solver=CONOPT4;
+option limrow =100;
+Model jzzh / all /;
+solve jzzh using minlp min of;

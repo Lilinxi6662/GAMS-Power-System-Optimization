@@ -1,0 +1,27 @@
+% 定义目标函数
+f1 = @(x, y) x.^4 - 10.*x.^2 + x.*y + y.^4 - x.*x.*y.*y;
+f2 = @(x, y) y.^4 - x.*x.*y.*y + x.^4 + x.*y;
+
+% 定义解空间
+x = linspace(-5, 5, 200);
+y = linspace(-5, 5, 200);
+
+% 初始化可行解集
+feasible_solutions_f1 = [];
+feasible_solutions_f2 = [];
+
+% 遍历解空间
+for i = 1:length(x)
+    for j = 1:length(y)
+        % 添加到可行解集中
+        feasible_solutions_f1 = [feasible_solutions_f1, f1(x(i), y(j))];
+        feasible_solutions_f2 = [feasible_solutions_f2, f2(x(i), y(j))];
+    end
+end
+% 绘制所有的可行解
+figure;
+scatter(feasible_solutions_f1, feasible_solutions_f2);
+xlabel('f1');
+ylabel('f2');
+title('All Feasible Solutions for the Multi-objective Optimization Problem');
+grid on

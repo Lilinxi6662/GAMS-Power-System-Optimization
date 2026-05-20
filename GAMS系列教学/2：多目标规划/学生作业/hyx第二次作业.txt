@@ -1,0 +1,29 @@
+set counter/c1*c21/;
+scalar E;
+parameter report(counter,*);
+variables of1,of2,x,y;
+Equations
+eq1,eq2;
+eq1     ..      of1=e=x**4-10*x**2+x*y+y**4-(x**2)*(y**2);
+eq2     ..      of2=e=y**4-(x**2)*(y**2)+x**4+x*y;
+x.lo=-5;
+x.up=5;
+y.lo=-5;
+y.up=5;
+model m /all/;
+parameters ranges(*);
+solve m us nlp min of1;
+ranges('of1min')=of1.l;
+ranges('of2max')=of2.l;
+solve m us nlp min of2;
+ranges('of2min')=of2.l;
+ranges('of1max')=of1.l;
+
+E=ranges('of1min');
+loop(counter,E=((ranges('of2min')-ranges('of2max'))*(ord(counter)-1)/(card(counter)-1)+ranges('of2max'));
+of2.up=E;
+solve m us nlp min of1;
+report(counter,'of1')=of1.l;
+report(counter,'of2')=of2.l;
+report(counter,'E')=E;);
+display report;

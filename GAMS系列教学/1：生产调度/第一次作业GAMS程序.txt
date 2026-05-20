@@ -1,0 +1,48 @@
+$title example 1
+
+$onText
+某工厂制造A、B两种产品，制造产品A每吨需用煤9吨，电力4千瓦，3个工作日；制造产品B每吨需用煤5吨，电力5千瓦，10个工作日.
+已知制造产品A和B每吨分别获利7千元和12千元.现在该厂由于条件限制，只有煤360吨，电力200千瓦，工作日300个可以利用.
+问A、B两种产品各应生产多少吨才能获得最大利润？最大利润是多少？
+$offText
+
+Set
+        i 'product' /A, B/;
+
+Table product_data(i,*) 'resource data'
+
+      coal power day profit
+A        9     4   3      7
+B        5     5  10     12 ;
+
+Parameter 
+      coal_up   'ton' /350/
+      power_up  'kW'  /200/
+      day_up    'day' /300/;
+
+Variable
+      x(i)  'product number'
+      f     'total profit - the value of objection function';
+
+Positive Variable x;
+
+Equation
+   profits      'define objective function'
+   
+   coal_supply  'supply upper limit of coal'
+   power_demand 'power demand upper limit'
+   day_limit    'total working days upper limit';
+
+profits..       f =e= sum(i, product_data(i,'profit')*x(i));
+
+coal_supply..   sum(i, product_data(i,'coal')*x(i)) =l= coal_up;
+
+power_demand..  sum(i, product_data(i,'power')*x(i)) =l= power_up;
+
+day_limit..     sum(i, product_data(i,'day')*x(i)) =l= day_up;
+
+Model production / all /;
+
+solve production using lp maximizing f;
+
+display x.l, x.m;

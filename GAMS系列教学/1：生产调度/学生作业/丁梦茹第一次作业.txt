@@ -1,0 +1,37 @@
+ 第一次作业:某工厂制造A、B两种产品，
+制造产品A每吨需用煤9吨，电力4千瓦，3个工作日；
+制造产品B每吨需用煤5吨，电力5千瓦，10个工作日.
+已知制造产品A和B每吨分别获利7千元和12千元.现在该厂由于条件限制，只有煤360吨，电力200千瓦，工作日300个可以利用.
+问A、B两种产品各应生产多少吨才能获得最大利润？最大利润是
+
+sets i products /a,b/;
+     
+parameters
+    coal_cost(i) / A 9, B 5 /      
+    electricity_cost(i) / A 4, B 5 /    
+    working_days(i) / A 3, B 10 /       
+    profit(i) / A 7, B 12 /;  
+
+scalars coal /360/
+        electricity /200/
+        time /300/;
+        
+variables   x(i)
+            maxprofit;
+*a,b产量
+equations
+    obj                    
+    coal_limit                    
+    electricity_limit             
+    time_limit;
+    
+obj..               maxprofit=e=sum(i,profit(i)*x(i));
+coal_limit..        sum(i,coal_cost(i)*x(i))=l=coal;
+electricity_limit.. sum(i,electricity_cost(i)*x(i))=l=electricity;
+time_limit..        sum(i,working_days(i)*x(i))=l=time;
+
+model production /all/;
+
+solve production using lp maximizing maxprofit;
+
+display x.l, maxprofit.l;

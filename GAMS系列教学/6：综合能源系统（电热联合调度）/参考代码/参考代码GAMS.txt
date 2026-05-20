@@ -1,0 +1,232 @@
+$title含电热联合系统的微电网运行优化
+set t /t1*t24/;
+
+Scalar
+      Cm_pv    光伏单位维护成本   /0.0235/
+      Cm_wt    风电单位维护成本   /0.0196/
+      
+      Pgrid_min   购电下限       /-60/
+      Pgrid_max   购电上限       /60/
+      
+      Pmt_min  微燃机电输出下限  /15/
+      Pmt_max  微燃机电输出上限  /65/
+      Rmt_down 微燃机下爬坡      /-5/
+      Rmt_up   微燃机上爬坡      /10/
+      Cm_mt    微燃机单位维护成本 / 0.025 /
+      eta_l    微燃机电效率      / 0.15  /
+      eta_h    微燃机热效率      / 0.9   /
+      Coph     制冷机的制热系数   / 1.2/
+      
+      Peb_min  电锅炉输出下限    /0/
+      Peb_max  电锅炉输出上限    /50/
+      Reb_down 电锅炉下爬坡      /-3/  
+      Reb_up   电锅炉上爬坡      /5/
+      eta_ah   电锅炉电热转换效率 /0.85/  
+      Cm_eb    电锅炉单位维护成本 /0.016/ 
+      
+      Pfc_min  燃料电池输出下限   /5/
+      Pfc_max  燃料电池输出上限   /40/
+      Rfc_down 燃料电池下爬坡     /-2/
+      Rfc_up   燃料电池上爬坡     /2/
+      Cm_fc    燃料电池单位维护成本/0.026/
+
+      tau_ES     电储能自放电率  /0.001/
+      eta_ES_ch   电储能充电效率  /0.9/
+      eta_ES_dis  电储能放电效率  /0.9/
+      Es_init   电储能初始电量   /30/
+      Es_min    电储能SOC下限   /30/
+      Es_max    电储能SOC上限   /120/
+      Cm_Es     电储能单位维护成本 /0.0018/
+      P_ESch_min  电储能充电功率下限 /0/      
+      P_ESch_max  电储能充电功率上限 /37.5/
+      P_ESdis_min 电储能放电功率下限 /0/
+      P_ESdis_max 电储能放电功率上限 /37.5/
+      
+      tau_Hs     热储能自放电率 /0.01/
+      eta_Hs_ch   热储能充电效率 /0.9/
+      eta_Hs_dis  热储能放电效率 /0.9/
+      Hs_init   热储能初始SOC /20/
+      Hs_min    热储能SOC下限 /10/
+      Hs_max    热储能SOC上限 /80/
+      Cm_HS     热储能单位维护成本 /0.0016/
+      H_HSch_min  热储能充电功率下限 /0/   
+      H_HSch_max  热储能充电功率上限 /25/
+      H_HSdis_min 热储能放电功率下限 /0/
+      H_HSdis_max 热储能放电功率上限 /25/
+      
+      Cgas      天然气单位立方米价格 /2.5/
+      L_gas     天然气低热值       /9.7/
+      Che       制热收益系数       /0.1/   ;      
+
+
+Table data(t,*)
+     P_pv   P_wt    P_load   Q_he    C_rb    C_rs    eta_MT       eta_FC
+t1   0      32.76   62.990   128.50  0.17    0.13    0.281511485  0.633102762
+t2   0      37.80   57.950   132.28  0.17    0.13    0.279660704  0.630810014
+t3   0      41.57   55.430   139.84  0.17    0.13    0.274107223  0.626210435
+t4   0      39.06   51.650   129.76  0.17    0.13    0.281714324  0.622515243
+t5   0      35.28   50.390   134.80  0.17    0.13    0.285366323  0.619496279
+t6   0      15.12   62.990   127.24  0.17    0.13    0.282392617  0.615849659
+t7   2.520  17.64   81.890   123.47  0.17    0.13    0.278652065  0.614475289
+t8   10.08  21.42   97.010   119.69  0.49    0.38    0.273527594  0.609895576
+t9   16.38  25.20   117.17   119.69  0.49    0.38    0.265437288  0.606003752
+t10  25.20  15.12   127.24   112.13  0.49    0.38    0.263784876  0.602201083
+t11  28.98  7.560   123.47   100.79  0.83    0.65    0.253341649  0.599696666
+t12  30.24  11.34   108.35   89.450  0.83    0.65    0.240684731  0.595793234
+t13  28.98  6.300   99.530   79.370  0.83    0.65    0.225559863  0.595413236
+t14  26.46  5.040   93.230   66.770  0.83    0.65    0.219695875  0.593021958
+t15  21.42  17.64   97.010   76.850  0.83    0.65    0.231989220  0.595233072
+t16  16.38  21.42   109.61   85.670  0.49    0.38    0.233347706  0.599833088
+t17  11.34  34.02   118.40   104.57  0.49    0.38    0.236346234  0.604433107
+t18  2.520  34.02   122.21   114.65  0.49    0.38    0.259440614  0.609029440
+t19  0      22.68   129.76   127.24  0.83    0.65    0.273964246  0.613626799
+t20  0      18.90   136.06   146.14  0.83    0.65    0.283534984  0.618226815
+t21  0      20.16   125.98   141.10  0.83    0.65    0.278375758  0.622826740
+t22  0      20.16   105.83   134.80  0.49    0.38    0.271587717  0.627426773
+t23  0      30.24   89.450   131.02  0.49    0.38    0.262965241  0.632026849
+t24  0      39.06   66.770   129.76  0.17    0.13    0.252302695  0.636626883;
+
+Positive Variable
+    P_pv(t)      光伏输出
+    P_wt(t)      风电输出
+*********电设备******
+    P_mt(t)      燃气轮机电功率
+    P_fc(t)      燃料电池电功率
+    P_Eb(t)      电锅炉电功率
+    SOC_Es(t)    电储能的容量
+    P_Esch(t)     电储能充电功率
+    P_Esdis(t)    电储能放电功率
+**********热设备********    
+    H_mt(t)      燃气轮机热功率
+    H_eb(t)      电锅炉输出热功率
+    SOC_Hs(t)    热储能的容量
+    H_Hs_ch(t)     热储能储热功率
+    H_Hs_dis(t)    热储能放热功率
+    H_mt(t)      燃气轮机热功率
+    ;
+Variable
+    P_grid(t)    电网功率
+    cost
+    cost_ranliao
+    cost_goudian
+    cost_weihu
+    profit_zhire
+    
+    ;
+Binary Variable
+    u_ES_ch(t)   电池充电状态，1表示充电
+    u_ES_dis(t)  电池放电状态，1表示放电
+    u_Hs_ch(t)   热储能储热状态，1表示储热
+    u_Hs_dis(t)  热储能储热状态，1表示放热
+    ;
+
+Equation 
+    pv1
+    pv2
+    pv3
+    pv4
+    MT
+    EB
+    ele_balance
+    hot_balance
+    
+    ES1
+    ES2
+    ES3
+    ES4
+    ES5
+    ES6
+
+    Hs1    
+    Hs2
+    Hs3
+    Hs4
+    Hs5
+    Hs6
+    
+    papo1
+    papo2   
+    papo3
+    papo4     
+    papo5
+    papo6
+    
+    OBJ
+    OBJ1
+    OBJ2
+    OBJ3   
+    OBJ4
+;
+
+******风光出力边界******
+pv1(t).. 0.8 * data(t,'P_pv') =l= P_pv(t) ;
+pv2(t).. 1   * data(t,'P_pv') =g= P_pv(t) ;
+pv3(t).. 0.8 * data(t,'P_wt') =l= P_wt(t) ;
+pv4(t).. 1   * data(t,'P_wt') =g= P_wt(t) ;
+
+******微燃机模型
+MT(t)..  H_mt(t) =e= (P_mt(t) * (1-data(t,'eta_MT')-eta_l) / data(t,'eta_MT')) * eta_h * Coph ;
+
+*****电锅炉模型
+EB(t)..  H_eb(t) =e= P_Eb(t) * eta_ah ;
+
+*****电功率平衡约束
+ele_balance(t).. P_mt(t) + P_fc(t) + P_grid(t) + P_pv(t) + P_wt(t) + P_Esdis(t) =e= data(t,'P_load') + P_Esch(t) + P_Eb(t);
+
+*****热功率平衡约束
+hot_balance(t).. H_mt(t) + H_eb(t) + H_Hs_dis(t) =e= data(t,'Q_he') + H_Hs_ch(t);
+
+******电储能
+ES1(t).. SOC_Es(t) =e= (Es_init* (1-tau_ES))$(ord(t)=1)  + (SOC_Es(t-1) * (1-tau_ES))$(ord(t)>1)  
+                       + P_Esch(t) * eta_Es_ch - P_Esdis(t) / eta_ES_dis;
+ES2(t).. u_ES_ch(t) * P_ESch_min =l= P_Esch(t) ;
+ES3(t).. u_ES_ch(t) * P_ESch_max =g= P_Esch(t) ;
+ES4(t).. u_ES_dis(t) * P_ESdis_min =l= P_Esdis(t) ;
+ES5(t).. u_ES_dis(t) * P_ESdis_max =g= P_Esdis(t) ;
+ES6(t).. u_ES_ch(t) + u_ES_dis(t) =l= 1;
+SOC_Es.lo(t) = Es_min;
+SOC_Es.up(t) = Es_max;
+SOC_Es.fx('t24') = Es_init;
+
+*******热储能
+Hs1(t).. SOC_Hs(t) =e= (Hs_init* (1-tau_Hs))$(ord(t)=1)  + (SOC_Hs(t-1)* (1-tau_Hs))$(ord(t)>1)  
+                       + H_Hs_ch(t) * eta_Hs_ch - H_Hs_dis(t) / eta_Hs_dis;
+Hs2(t).. u_Hs_ch(t) * H_Hsch_min =l= H_Hs_ch(t) ;
+Hs3(t).. u_Hs_ch(t) * H_HSch_max =g= H_Hs_ch(t) ;
+Hs4(t).. u_Hs_dis(t) * H_Hsdis_min =l= H_Hs_dis(t) ;
+Hs5(t).. u_Hs_dis(t) * H_Hsdis_max =g= H_Hs_dis(t) ;
+Hs6(t).. u_Hs_ch(t) + u_Hs_dis(t) =l= 1;
+SOC_Hs.lo(t) = Hs_min;
+SOC_Hs.up(t) = Hs_max;
+SOC_Hs.fx('t24') = Hs_init;
+
+*****爬坡
+papo1(t)$(ord(t)<24).. P_mt(t+1) - P_mt(t) =l= Rmt_up ;
+papo2(t)$(ord(t)<24).. P_mt(t+1) - P_mt(t) =g= Rmt_down ;
+
+papo3(t)$(ord(t)<24).. P_fc(t+1) - P_fc(t) =l= Rfc_up ;
+papo4(t)$(ord(t)<24).. P_fc(t+1) - P_fc(t) =g= Rfc_down ;
+
+papo5(t)$(ord(t)<24).. P_Eb(t+1) - P_Eb(t) =l= REb_up ;
+papo6(t)$(ord(t)<24).. P_Eb(t+1) - P_Eb(t) =g= REb_down ;
+
+******目标函数
+OBJ..  cost =e= cost_ranliao + cost_goudian + cost_weihu - profit_zhire ;
+OBJ1.. cost_ranliao =e= Cgas * sum(t,(P_mt(t) / (L_gas * data(t,'eta_MT')) + P_fc(t)/(L_gas *data(t,'eta_FC')))) ;
+OBJ2.. cost_goudian =e= 0.5 * sum(t,(data(t,'C_rb')+data(t,'C_rs'))*P_grid(t) + 0.5 * (data(t,'C_rb')-data(t,'C_rs'))*abs(P_grid(t)));        
+OBJ3.. cost_weihu =e= sum(t,Cm_mt * P_mt(t) + Cm_fc * P_fc(t)  + Cm_eb * P_Eb(t) + Cm_pv * P_pv(t) +
+                      Cm_wt * P_wt(t) + Cm_Es*(P_Esch(t)+P_Esdis(t)) + Cm_HS*(H_Hs_dis(t) + H_Hs_dis(t))) ;
+OBJ4.. profit_zhire =e= sum(t,Che * data(t,'Q_he'));
+*****变量边界        
+P_mt.lo(t) = Pmt_min;
+P_mt.up(t) = Pmt_max;
+P_eb.lo(t) = Peb_min;
+P_eb.up(t) = Peb_max;
+P_fc.lo(t) = Pfc_min;
+P_fc.up(t) = Pfc_max;
+P_grid.lo(t) = Pgrid_min;
+P_grid.up(t) = Pgrid_max;
+
+*option solver = conopt4;
+model Energy_ele_hot /all/;
+solve Energy_ele_hot using minlp minimizing cost; 

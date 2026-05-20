@@ -1,0 +1,60 @@
+set counter / c1*c21 /;  
+scalar E;  
+
+*定义参数report，为一个二维表，行为counter中的计数器，列为任意维度
+parameter report(counter,*);
+
+variable of1, of2, x1, x2;  
+equations eq1, eq2; 
+
+eq1 .. of1 =e= x1**4 - 10*x1**2 + x1*x2 + x2**4 - x1**2*x2**2;  
+eq2 .. of2 =e= x2**4 - x1**2*x2**2 + x1**4 + x1*x2;
+
+*设置上下界
+x1.lo = -5;  
+x1.up = 5;  
+x2.lo = -5;  
+x2.up = 5;  
+
+*定义参数ranges，为一个一维表，维度为任意
+parameter ranges(*);  
+
+model pareto1 / all /;  
+
+*使用NLP求解模型pareto1，最大化目标函数of1
+solve pareto1 using NLP max of1; 
+
+*将最优值赋给ranges
+ranges('OF1max') = of1.l; 
+ranges('OF2min') = of2.l;  
+
+*使用NLP求解模型pareto1，最大化目标函数of2
+solve pareto1 using NLP max of2;  
+
+*将最优值赋给ranges
+ranges('OF2max') = of2.l;  
+ranges('OF1min') = of1.l;  
+
+*将ranges中的'OF1min'赋给E
+E = ranges('OF1min');  
+
+*循环counter
+loop(counter,  
+   E = (ranges('OF2max') * ranges('OF2min')) * (ord(counter) - 1) / (card(counter) - 1) + ranges('OF2min');
+
+*设置of2的下界为E
+   of2.lo = E;  
+*使用非线性规划求解模型pareto1，最大化目标函数of1
+   solve pareto1 using NLP max of1;
+
+*将of1的最优值赋给report中"OF1"
+   report(counter, "OF1") = of1.l;  
+
+*将of2的最优值赋给report中相"OF2"
+   report(counter, "OF2") = of2.l;  
+
+*将E的值赋给report中"E"
+   report(counter, "E") = E; 
+);
+
+display report;  

@@ -1,0 +1,60 @@
+sets    t time /t1*t24/
+        g jizu /g1*g4/;
+*四个机组
+        
+alias(t,tt);
+variable 
+         cost totalcost
+;
+
+positive variable p(g,t) power
+;
+
+binary Variables    u(g,t)
+                    v(g,t)
+                    w(g,t)                   
+;
+
+Parameters 
+        a(g) /g1 0.12, g2 0.17,g3 0.15,g4 0.19/
+        b(g) /g1 14.8, g2 16.57,g3 15.55,g4 16.21/
+        c(g) /g1 89,g2 83,g3 100,g4 70/
+        minp(g) /g1 28,g2 20,g3 30,g4 20/
+*最小输出功率
+        maxp(g) /g1 200,g2 290,g3 190,g4 260/
+*最大输出功率
+        RU(g) /g1 40,g2 30,g3 30,g4 50/   
+        RD(g) /g1 40,g2 30,g3 30,g4 50/   
+        H(g) /g1 50000,g2 72500,g3 47500,g4 65000/
+*启动成本
+        J(g) /g1 25000,g2 36250,g3 23750,g4 32500/
+*关停成本
+        Demand(t) /t1  510, t2  530, t3  516, t4  510, t5  515, t6  544,
+                   t7  646, t8  686, t9  741, t10 734, t11 748, t12 760,
+                   t13 754, t14 700, t15 686, t16 720, t17 714, t18 761,
+                   t19 727, t20 714, t21 618, t22 584, t23 578, t24 544/
+;
+
+Equations
+        obj,eq1(g,t),eq2(g,t),eq3(g,t),eq4(t),eq5(t),eq6(g,t),eq7(g,t),eq8(g,t),eq9(g,t);
+
+obj..           cost=e=sum((g,t),a(g)*p(g,t)*p(g,t)+b(g)*p(g,t)+c(g)+H(g)*v(g,t)+J(g)*w(g,t));
+eq1(g,t)..      p(g,t)=l=u(g,t)*maxp(g);
+eq2(g,t)..      p(g,t)=g=u(g,t)*minp(g);
+*机组出力约束
+eq3(g,t-1)..    u(g,t)-u(g,t-1)=e=v(g,t)-w(g,t);
+*启停状态逻辑约束
+eq4(t)..        sum(g,p(g,t))=g=Demand(t);
+eq5(t)..        sum(g,u(g,t)*maxp(g))=g=Demand(t);
+*功率平衡约束
+eq6(g,t-1)..    p(g,t)-p(g,t-1)=l=RU(g);
+eq7(g,t-1)..    p(g,t-1)-p(g,t)=l=RD(g);
+*爬坡约束
+eq8(g,t)$(ord(t)>=2)..      sum(tt$((ord(tt) ge ord(t)-1)and(ord(tt)le ord(t))),v(g,tt))=l=u(g,t);
+eq9(g,t)$(ord(t)>=2)..      sum(tt$((ord(tt) ge ord(t)-1)and(ord(tt)le ord(t))),w(g,tt))=l=1-u(g,t);
+*启停时间约束
+
+option solver = CONOPT4;
+option limrow =100;
+model jizu /all/;
+solve jizu using minlp min cost;

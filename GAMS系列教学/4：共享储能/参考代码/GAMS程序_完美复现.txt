@@ -1,0 +1,176 @@
+$title基于共享储能电站的工业用户日前优化经济调度
+
+set t /t1*t24/
+    i /i1*i3/;
+    
+scalar delta    /0.33/
+       P_essmax /1000/
+       eta_ess  /0.95/
+       M        /99999999/;
+parameter lamda(t)
+/
+t1   0.37
+t2   0.37
+t3   0.37
+t4   0.37
+t5   0.37
+t6   0.37
+t7   0.37
+t8   0.37
+t9   1.36
+t10  1.36
+t11  1.36
+t12  1.36
+t13  0.82
+t14  0.82
+t15  0.82
+t16  0.82
+t17  0.82
+t18  1.36
+t19  1.36
+t20  1.36
+t21  1.36
+t22  0.82
+t23  0.82
+t24  0.82/;
+
+Table  P_pv(t,i)
+      i1  i2  i3
+t1    0   0   0          
+t2    0   0   0         
+t3    0   0   0         
+t4    0   0   0         
+t5    0   0   0         
+t6    0   0   0         
+t7    0   0   0         
+t8    0   0   0         
+t9    75  0   0         
+t10   275 0   0         
+t11   540 0   0         
+t12   675 0   0         
+t13   750 0   0         
+t14   750 0   0         
+t15   330 0   0         
+t16   170 0   0         
+t17   75  0   0         
+t18   10  0   0         
+t19   0   0   0         
+t20   0   0   0         
+t21   0   0   0         
+t22   0   0   0         
+t23   0   0   0         
+t24   0   0   0;
+
+Table P_wind(t,i)
+      i1  i2  i3
+t1    0   150 130 
+t2    0   150 145 
+t3    0   175 155 
+t4    0   165 135 
+t5    0   140 120 
+t6    0   130 125 
+t7    0   120 115 
+t8    0   90  95  
+t9    0   50  40  
+t10   0   55  30  
+t11   0   80  50  
+t12   0   100 85  
+t13   0   135 110 
+t14   0   135 115 
+t15   0   130 110 
+t16   0   110 70  
+t17   0   60  35  
+t18   0   50  40  
+t19   0   50  40  
+t20   0   70  50  
+t21   0   90  80  
+t22   0   120 80  
+t23   0   140 115 
+t24   0   120 95 ;
+
+Table P_load(t,i)
+      i1  i2  i3
+t1    80  200 105 
+t2    75  50  100 
+t3    75  150 95  
+t4    75  190 100 
+t5    75  25  100 
+t6    75  50  105 
+t7    75  30  110 
+t8    75  20  110 
+t9    95  40  120 
+t10   155 170 110 
+t11   160 220 115 
+t12   180 150 120 
+t13   160 65  135 
+t14   165 160 110 
+t15   150 170 120 
+t16   165 150 125 
+t17   160 230 130 
+t18   175 125 125 
+t19   160 140 115 
+t20   130 200 130 
+t21   140 125 120 
+t22   100 70  120 
+t23   90  110 115 
+t24   85  65  120;
+
+Variable cost,f1,f2;
+Positive Variable P_grid(t,i),P_ess_b(t,i),P_ess_s(t,i),E,SOC0,SOC(t),P_abs(t),P_relea(t),Pmax;
+Binary Variable u_ess_b(t,i),u_ess_s(t,i),u_abs(t),u_relea(t);
+equation
+        obj
+        obj1
+        obj2
+        
+        balance
+        
+        yonghuchuneng1
+        yonghuchuneng2
+        yonghuchuneng3
+        
+        chunengSOC1
+        chunengSOC2
+        chunengSOC3
+        chunengSOC4
+        chunengSOC5
+        
+        chuneng1
+        chuneng2
+        chuneng3
+        chuneng4
+        chuneng5
+
+        chuneng_balance
+;
+
+obj..             cost =e= f1+f2;
+obj1..              f1 =e= sum((t,i),lamda(t)*P_grid(t,i));
+obj2..              f2 =e= sum((t,i),delta*[P_ess_b(t,i)+P_ess_s(t,i)]);
+
+*******功率平衡约束(1)*******
+balance(t,i)..  P_pv(t,i) + P_wind(t,i) + P_grid(t,i) + P_ess_b(t,i) =e= P_ess_s(t,i) + P_load(t,i) ;
+
+*******用户使用共享储能电站充放电功率约束(2)********
+yonghuchuneng1(t,i)..  P_ess_b(t,i) =l= u_ess_b(t,i) * P_essmax;
+yonghuchuneng2(t,i)..  P_ess_s(t,i) =l= u_ess_s(t,i) * P_essmax;
+yonghuchuneng3(t,i)..  u_ess_b(t,i) + u_ess_s(t,i) =l= 1;
+
+*******共享储能电站荷电状态连续性约束(3)********
+chunengSOC1..         SOC0 =e= 0.2 * E;
+chunengSOC2(t)..    SOC(t) =g= 0.1 * E;
+chunengSOC3(t)..    SOC(t) =l= 0.9 * E;
+chunengSOC4(t)..    SOC(t) =e= SOC0$(ord(t)=1)+SOC(t-1)$(ord(t)>1) + eta_ess * P_abs(t) - P_relea(t) / eta_ess ;
+chunengSOC5(t)..    SOC('t24') =e= SOC0;
+*******储能电站充放电功率约束(4)********
+chuneng1(t)..  P_abs(t) =l= Pmax;
+chuneng2(t)..  P_abs(t) =l= u_abs(t) * M;
+chuneng3(t)..  P_relea(t) =l= Pmax;
+chuneng4(t)..  P_relea(t) =l= u_relea(t) * M;
+chuneng5(t)..  u_relea(t) + u_abs(t) =l= 1;
+
+******* 储能电站充放电功率平衡约束(5)********
+chuneng_balance(t)..  sum(i,P_ess_b(t,i) - P_ess_s(t,i)) =e= P_relea(t) - P_abs(t);
+
+model Sharing_Energy_Storage /all/;
+solve Sharing_Energy_Storage using mip minimizing cost;

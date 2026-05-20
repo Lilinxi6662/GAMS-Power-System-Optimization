@@ -1,0 +1,41 @@
+$title Linearized Dynamic Economic Load Dispatch
+
+$onText
+$offText
+
+* 定义两个产品s1,s2
+Set
+S/s1*s2/
+;
+* 两个产品的各维度成本参数
+Table costdata(S,*)
+   time power coal
+s1 3    4     9
+s2 10   5     5
+;
+* 两个产品的盈利参数
+Table windata(S,*)
+   win
+s1 7
+s2 12
+;
+* 工厂各维度成本限额
+scalar time_max /300/;
+scalar power_max /200/;
+scalar coal_max /360/;
+* 定义生产两个产品个数变量，且为正数
+Positive Variable make(S);
+* 定义总盈利，时间、电力、煤炭消耗变量
+Variable OF,time_cost(S), power_cost(S), coal_cost(S),all_time_cost,all_power_cost,all_coal_cost;
+* 方程：盈利=单位盈利*产品生产，单产品耗量=单产品数量*单位耗量，各维度总耗量《=限额
+Equation const1, const2, const3, const4, const5, const6, const7;
+const1.. OF=e=sum(S,windata(S,'win')*make(S));
+const2(S).. time_cost(S) =e= costdata(S,'time')*make(S);
+const3(S).. power_cost(S) =e= costdata(S,'power')*make(S);
+const4(S).. coal_cost(S) =e= costdata(S,'coal')*make(S);
+const5.. sum(S,time_cost(S)) =l= time_max;
+const6.. sum(S,power_cost(S)) =l= power_max;
+const7.. sum(S,coal_cost(S)) =l= coal_max;
+Model makemoney /all/;
+solve makemoney maximizing OF using lp;
+display OF.l,make.l,time_cost.l,power_cost.l,coal_cost.l;

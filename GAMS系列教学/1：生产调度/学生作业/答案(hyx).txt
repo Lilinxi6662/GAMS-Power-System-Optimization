@@ -1,0 +1,52 @@
+Sets    s '分别表示a，b两种类型' /a,b/ ;
+*类型集合定义
+Parameters
+up(s) '单位利润价格定义与赋值'  /a  7
+                             b  12/
+
+Cc(s)   'Cc=cost of coal,表示不同种类商品煤炭消耗'  /a 9
+                                                 b 5/
+
+Ce(s)   'Ce=cost of electric power'             /a 4
+                                                 b 5/
+
+Ct(s)   'Ct=cost of time'                       /a 3
+                                                 b 10/;
+
+*参数定义
+variables
+n(s)
+totalc
+pft
+coc
+coe
+cot;
+
+*表示a，b两类产品生产的各自数量
+*totalc表示总成本
+*pft表示利润
+equations   cost    '成本方程'
+            const1  '煤炭材料约束'
+            const2  '电力约束'
+            const3  '时间约束'
+            profit  '总利润定义'
+            co1     '碳成本定义'
+            co2     '电成本定义'
+            co3     '时间成本定义';
+            cost    ..  totalc  =e= sum(s,n(s)*(Cc(s)+Ce(s)+Ct(s)));
+            co1     ..  coc     =e= sum(s,Cc(s)*n(s));
+            co2     ..  coe     =e= sum(s,Ce(s)*n(s));
+            co3     ..  cot     =e= sum(s,Ct(s)*n(s));
+            const1  ..  coc     =l= 360;    
+            const2  ..  coe     =l= 200;
+            const3  ..  cot     =l= 300;
+            profit  ..  pft     =e= sum(s,up(s)*n(s));  
+*方程约束与定义
+model   homework  /all/;
+*参与计算的方程
+n.lo(s)=0 ;
+*生产边界
+solve homework maximizing pft using nlp;
+*调用求解器    
+display n.l,totalc.l,pft.l,coe.l,coc.l,cot.l;     
+*展示计算部分结果        

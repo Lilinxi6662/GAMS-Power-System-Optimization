@@ -1,0 +1,40 @@
+set counter /c1*c20 / ;
+*定义了一个名为"counter"的集合，包含了"c1"到"c21"共21个元素。这个集合用于循环迭代
+scalar E;
+*标量"E"用于存储计算出的值
+parameter report ( counter,*);
+*存储循环迭代中的结果
+variable of1 , of2 , x1 , x2 ;
+
+equations eq1 , eq2  ;
+eq1..   of1=e=x1**4-10*x1*x1+x1*x2+x2**4-x1*x1*x2*x2 ;
+eq2..   of2=e=x2**4-x1*x1*x2*x2+x1**4+x1*x2 ;
+x1.lo =-5; x1.up =5; x2.lo =-5; x2.up =5;
+Model pareto1 / all /;
+
+parameter ranges (*);
+*存储计算结果中的范围
+
+option solver =KNITRO;
+
+Solve pareto1 US minLP min of1 ;
+ranges ( 'OF1min')=of1.l ;
+ranges ( 'OF2max')=of2.l ;
+
+Solve pareto1 US minLP min of2 ;
+ranges ( 'OF2min')=of2.l ;
+ranges ( 'OF1max')=of1.l ;
+*定义两个最值点
+
+loop ( counter ,
+E=( ranges ( 'OF2max')-ranges ( 'OF2min') )*(ord ( counter )-1)/( card ( counter )-1)+ranges ( 'OF2min') ;
+of2.up=E;
+Solve pareto1 US minLP min of1 ;
+report ( counter , 'OF1')=OF1.l ;
+report ( counter , 'OF2')=OF2.l ;
+report ( counter , 'E')=E; );
+
+Display report ;
+*这两个方程代表了优化问题的约束条件。目标是通过调整自变量x1和x2的取值来最大化of1和of2。目标函数of1和of2分别用eq1和eq2定义。
+*pareto1模型使用最小化非线性规划（nLP）方法对of1进行求解，在求解过程中对x1和x2有一些约束条件（上下界）。然后，通过对of2进行取值范围循环，依次求解每个of2取值下的of1的最小化问题。将结果存储到report参数中，显示最终的结果。
+ 

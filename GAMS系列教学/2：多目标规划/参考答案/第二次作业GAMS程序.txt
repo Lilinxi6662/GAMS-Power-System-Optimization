@@ -1,0 +1,37 @@
+Variable of1, of2, x1, x2;
+Equation eq1, eq2;
+
+eq1.. power(x1,4) - 10*sqr(x1) + x1*x2 + power(x2,4) - sqr(x1)*sqr(x2) =e= of1;
+eq2.. power(x2,4) - sqr(x1)*sqr(x2) + power(x1,4) + x1*x2 =e= of2;
+
+x1.lo = -5.; x1.up = 5.;
+x2.lo = -5.; x2.up = 5.;
+
+Model pareto1 / all /;
+
+Set counter / 1*200 /;
+Scalar E;
+Parameter report(counter,*), ranges(*);
+
+option solver = conopt4;
+
+solve pareto1 using nlp min of1;
+ranges('OF1min') = of1.l;
+ranges('OF2max') = of2.l;
+
+display ranges;
+
+
+solve pareto1 using nlp min of2;
+ranges('OF2min') = of2.l;
+ranges('OF1max') = of1.l;
+
+loop(counter,
+E = (ranges('OF2max') - ranges('OF2min'))*(ord(counter) - 1)/(card(counter) - 1) + ranges('OF2min');
+of2.up = E;
+solve pareto1 using nlp min of1;
+report(counter,'OF1') = of1.l;
+report(counter,'OF2') = of2.l;
+report(counter,'E') = E;
+);
+display report,ranges;
