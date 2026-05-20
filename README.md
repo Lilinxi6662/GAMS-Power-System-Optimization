@@ -1,37 +1,65 @@
-# GAMS电力系统系列教学
-
-#### 介绍
-GAMS电力系统系列教学，对应B站视频【GAMS电力系统优化系列课程（1）：生产计划调度】 https://www.bilibili.com/video/BV1kH4y1i7aW/?share_source=copy_web&vd_source=332e41cdd35ea2211009254df06eee60
-
-#### 软件架构
-软件架构说明
 
 
-#### 安装教程
+# GAMS电力系统优化系列教学
 
-1.  xxxx
-2.  xxxx
-3.  xxxx
+本仓库提供GAMS电力系统优化相关的教学代码和示例，对应B站视频【GAMS电力系统优化系列课程（1）：生产计划调度】。
 
-#### 使用说明
+## 什么是GAMS？
 
-1.  xxxx
-2.  xxxx
-3.  xxxx
+GAMS（General Algebraic Modeling System）是一种高级建模系统，专门用于数学规划和优化问题的求解。它广泛应用于电力系统、经济学、运输等领域的最优化问题建模与求解。
 
-#### 参与贡献
+## 项目内容
 
-1.  Fork 本仓库
-2.  新建 Feat_xxx 分支
-3.  提交代码
-4.  新建 Pull Request
+本系列教学包括以下内容：
 
+- **生产计划调度**：电力系统中最基本的机组组合和经济调度问题
+- **优化模型构建**：如何建立线性规划、混合整数规划模型
+- **GAMS编程基础**：语法、集合、参数、变量、方程的设置
+- **结果分析**：如何提取和分析求解结果
 
-#### 特技
+## 环境要求
 
-1.  使用 Readme\_XXX.md 来支持不同的语言，例如 Readme\_en.md, Readme\_zh.md
-2.  Gitee 官方博客 [blog.gitee.com](https://blog.gitee.com)
-3.  你可以 [https://gitee.com/explore](https://gitee.com/explore) 这个地址来了解 Gitee 上的优秀开源项目
-4.  [GVP](https://gitee.com/gvp) 全称是 Gitee 最有价值开源项目，是综合评定出的优秀开源项目
-5.  Gitee 官方提供的使用手册 [https://gitee.com/help](https://gitee.com/help)
-6.  Gitee 封面人物是一档用来展示 Gitee 会员风采的栏目 [https://gitee.com/gitee-stars/](https://gitee.com/gitee-stars/)
+1. **GAMS软件**：请从 [GAMS官网](https://www.gams.com/) 下载并安装适合您操作系统的版本
+2. **文本编辑器**：推荐使用 VS Code 或 Notepad++ 查看模型文件
+3. **操作系统**：Windows / Linux / macOS
+
+## 快速开始
+
+1. 克隆或下载本仓库到本地
+2. 安装GAMS软件
+3. 打开 `.gms` 文件，运行模型
+4. 查看求解结果
+
+## 文件结构
+
+```
+├── README.md           # 项目说明文档
+├── README.en.md        # 英文版本说明
+├── LICENSE            # 许可证
+└── *.gms              # GAMS模型文件
+```
+
+## 学习路线
+
+1. 观看B站配套视频教程
+2. 理解基础优化理论和GAMS语法
+3. 运行示例代码，观察求解结果
+4. 尝试修改模型参数进行练习
+5. 独立完成课后习题
+
+## 相关资源
+
+- [GAMS官方文档](https://www.gams.com/latest/docs/)
+- [GAMS学习资料](https://www.gams.com/help/)
+- B站视频教程：【GAMS电力系统优化系列课程】
+
+## 参与贡献
+
+1. Fork 本仓库
+2. 新建功能分支 (`git checkout -b feature/xxx`)
+3. 提交更改
+4. 创建 Pull Request
+
+## 许可证
+
+本项目仅供学习交流使用，请勿用于商业目的。
