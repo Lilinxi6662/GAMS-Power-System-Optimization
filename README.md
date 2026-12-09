@@ -1,68 +1,44 @@
-# 为何创建本仓库？
+# GAMS 电力系统优化教程 | GAMS Power System Optimization
 
-GAMS是一门小众语言，网上几乎找不到免费且质量合格的入门教程。
-本系列课程是南京工业大学窦迅课题组内部的一次入门级电力系统建模优化方向的培训，录制视频本意是想当作内部“传家宝”，上传B站后竟有很多人需要，于是开源帮助更多小白研究生。欢迎成为云师兄弟姐妹！
+[English](README.en.md) · [B 站第一课：生产计划调度](https://www.bilibili.com/video/BV1kH4y1i7aW/) · [Gitee 原仓库](https://gitee.com/nanjingsss/GAMS-Power-System-Optimization)
 
-# GAMS电力系统优化系列教学
+这套入门课程用 GAMS（General Algebraic Modeling System）讲解电力系统优化建模。从生产计划的线性规划开始，逐步学习多目标规划、机组组合、经济调度、共享储能、虚拟电厂和综合能源系统的电热联合调度。仓库包含教学算例、作业、参考资料，以及部分 MATLAB 对照代码。
 
-本仓库提供GAMS电力系统优化相关的教学代码和示例，对应B站视频【GAMS电力系统优化系列课程（1）：生产计划调度】。
+GAMS tutorials and examples for power system optimization, including unit commitment, economic dispatch, shared energy storage, virtual power plants, and integrated energy systems.
 
-## 什么是GAMS？
+课程源于南京工业大学窦迅课题组的入门培训。视频分享后，我们开放了教学代码和资料，希望有更多初学者能跟着视频做练习。
 
-GAMS（General Algebraic Modeling System）是一种高级建模系统，专门用于数学规划和优化问题的求解。它广泛应用于电力系统、经济学、运输等领域的最优化问题建模与求解。
+## 课程与算例
 
-## 项目内容
-
-本系列教学包括以下内容：
-
-- **生产计划调度**：电力系统中最基本的机组组合和经济调度问题
-- **优化模型构建**：如何建立线性规划、混合整数规划模型
-- **GAMS编程基础**：语法、集合、参数、变量、方程的设置
-- **结果分析**：如何提取和分析求解结果
-
-## 环境要求
-
-1. **GAMS软件**：请从 [GAMS官网](https://www.gams.com/) 下载并安装适合您操作系统的版本
-2. **文本编辑器**：推荐使用 VS Code 或 Notepad++ 查看模型文件
-3. **操作系统**：Windows / Linux / macOS
+| 主题 | 建模内容 | 入口 |
+| --- | --- | --- |
+| 1. 生产计划调度（Production Scheduling） | 用线性规划（LP）在资源约束下最大化生产利润 | [GAMS 算例](GAMS系列教学/1：生产调度/第一次作业GAMS程序.txt) |
+| 2. 多目标规划（Multi-objective Optimization） | 用非线性规划（NLP）探索两个目标之间的权衡和帕累托前沿 | [GAMS 算例](GAMS系列教学/2：多目标规划/参考答案/第二次作业GAMS程序.txt) · [参考答案](GAMS系列教学/2：多目标规划/参考答案) |
+| 3. 机组组合与经济调度（Unit Commitment & Economic Dispatch） | 用混合整数非线性规划（MINLP）优化机组启停和出力 | [GAMS 算例](GAMS系列教学/3：机组组合/参考代码/机组组合GAMS.txt) |
+| 4. 共享储能（Shared Energy Storage） | 用混合整数线性规划（MILP）建立工业用户日前经济调度模型 | [GAMS 算例](GAMS系列教学/4：共享储能/参考代码/GAMS程序_完美复现.txt) · [MATLAB 对照代码](GAMS系列教学/4：共享储能/参考代码) |
+| 5. 虚拟电厂（Virtual Power Plant, VPP） | 课程作业与参考文献 | [作业资料](GAMS系列教学/5：虚拟电厂/作业) |
+| 6. 综合能源系统（Integrated Energy System） | 用 MINLP 建立电热联合优化调度模型 | [GAMS 算例](GAMS系列教学/6：综合能源系统（电热联合调度）/参考代码/参考代码GAMS.txt) · [MATLAB 对照代码](GAMS系列教学/6：综合能源系统（电热联合调度）/参考代码/MATLAB代码) |
 
 ## 快速开始
 
-1. 克隆或下载本仓库到本地
-2. 安装GAMS软件
-3. 打开 `.gms` 文件，运行模型
-4. 查看求解结果
+1. 安装 GAMS 和 GAMS Studio。[GAMS 官方下载](https://www.gams.com/download/)
+2. 克隆仓库或从 GitHub 的 **Code → Download ZIP** 下载资料。
 
-## 文件结构
+   ```bash
+   git clone https://github.com/Lilinxi6662/GAMS-Power-System-Optimization.git
+   ```
 
-```
-├── README.md           # 项目说明文档
-├── README.en.md        # 英文版本说明
-├── LICENSE            # 许可证
-└── *.gms              # GAMS模型文件
-```
+3. 将第 1 章的 GAMS `.txt` 算例另存为 `production.gms`，用 GAMS Studio 打开并运行。也可以在文件所在目录执行 `gams production.gms`。[第 1 章算例](GAMS系列教学/1：生产调度/第一次作业GAMS程序.txt)
+4. 在求解清单 `.lst` 中查看最优目标值和产品产量。试着修改资源上限，观察结果如何变化。
 
-## 学习路线
+第 2 章参考模型指定了 CONOPT4。第 4、6 章的 MATLAB 对照代码使用 YALMIP 和 CPLEX。运行其他 GAMS 算例时，请按 `solve` 语句中的模型类型选择可用的求解器。[GAMS 官方文档](https://www.gams.com/latest/docs/)
 
-1. 观看B站配套视频教程
-2. 理解基础优化理论和GAMS语法
-3. 运行示例代码，观察求解结果
-4. 尝试修改模型参数进行练习
-5. 独立完成课后习题
+## 反馈与贡献
 
-## 相关资源
-
-- [GAMS官方文档](https://www.gams.com/latest/docs/)
-- [GAMS学习资料](https://www.gams.com/help/)
-- B站视频教程：【GAMS电力系统优化系列课程】
-
-## 参与贡献
-
-1. Fork 本仓库
-2. 新建功能分支 (`git checkout -b feature/xxx`)
-3. 提交更改
-4. 创建 Pull Request
+欢迎通过 GitHub Issues 报告算例或文档问题。提交时请注明课程章节、GAMS 或 MATLAB 版本，以及遇到的报错。修正和补充示例也欢迎提交 Pull Request。
 
 ## 许可证
 
-本项目仅供学习交流使用，请勿用于商业目的。
+仓库附有木兰宽松许可证第 2 版（MulanPSL-2.0）。[许可证全文](LICENSE)
+
+原仓库使用说明为「本项目仅供学习交流使用，请勿用于商业目的。」
